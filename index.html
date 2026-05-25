@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHẦN MỀM ĐÁNH GIÁ DÀN Ý WRITING</title>
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-hover: #1557b0;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #202124;
+            --border-color: #dadce0;
+            --success-color: #1e7e34;
+            --accent-color: #f2994a;
+            --sidebar-width: 300px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 15px;
+        }
+
+        /* SIDEBAR - Lịch sử trò chuyện */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f1f3f4;
+        }
+
+        .sidebar-header h2 {
+            font-size: 16px;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 13.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.2s ease;
+        }
+
+        .history-item:hover, .history-item.active {
+            background-color: #e8f0fe;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+            padding-bottom: 70px;
+        }
+
+        .app-title {
+            text-align: center;
+            margin: 20px 0 10px 0;
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .config-bar {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-inline {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-inline label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #5f6368;
+        }
+
+        .input-inline input, .input-inline select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .api-helper-text {
+            font-size: 13px;
+            margin-top: 2px;
+            color: #5f6368;
+        }
+
+        .api-helper-text span {
+            color: var(--primary-color);
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* WORKSPACE */
+        .workspace {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e8f0fe;
+            padding-bottom: 8px;
+            font-size: 17px;
+        }
+
+        .label-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14.5px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: #f1f3f4; color: var(--text-color); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background-color: #e8eaed; }
+        button:disabled { background-color: #e8eaed; color: #9aa0a6; cursor: not-allowed; border: none; }
+
+        /* Nút chèn hình ảnh ẩn */
+        .btn-upload-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .btn-upload-input {
+            position: absolute;
+            left: 0; top: 0; opacity: 0;
+            width: 100%; height: 100%;
+            cursor: pointer;
+        }
+
+        .output-zone {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            line-height: 1.6;
+            font-size: 14.5px;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        .accent-border {
+            border-left-color: var(--accent-color);
+        }
+
+        /* TƯƠNG TÁC CLICK TO ASK */
+        .clickable-term {
+            background-color: #fff3cd;
+            border-bottom: 2px dashed #ffc107;
+            padding: 0 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            border-radius: 3px;
+            font-weight: 500;
+            margin: 0 2px;
+        }
+        .clickable-term::after {
+            content: "❓";
+            font-size: 12px;
+            margin-left: 4px;
+            opacity: 0.9;
+        }
+        .clickable-term:hover {
+            background-color: #ffeeba;
+        }
+
+        /* BOTTOM NAVBAR FIXED FOR MOBILE */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #5f6368;
+            background: none;
+            border: none;
+            padding: 5px;
+            width: 33.33%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        /* MODAL POP-UP HƯỚNG DẪN */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 680px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #5f6368;
+        }
+        .close-btn:hover { color: #202124; }
+
+        .modal h3 { color: var(--primary-color); margin-top: 0; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px;}
+        .modal h4 { color: var(--accent-color); margin-top: 20px; margin-bottom: 10px; font-size: 15px; text-transform: uppercase;}
+        .modal p { line-height: 1.6; font-size: 14px; margin: 10px 0; }
+        .modal ul { padding-left: 20px; margin: 10px 0; }
+        .modal li { margin-bottom: 8px; font-size: 14px; line-height: 1.5; }
+        .divider { border-top: 1px dashed var(--border-color); margin: 20px 0; }
+
+        @media (max-width: 1023px) {
+            body { flex-direction: column; }
+            .sidebar {
+                position: fixed;
+                left: 0; top: 0; bottom: 60px;
+                width: 280px;
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .app-title { font-size: 20px; margin: 15px 0 5px 0; }
+            .config-bar { padding: 10px; gap: 10px; }
+            .workspace { padding: 10px; gap: 15px; }
+            .card { padding: 15px; }
+        }
+
+        @media (min-width: 1024px) {
+            .bottom-nav { display: none; }
+            .main-content { padding-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Lịch sử dàn ý</h2>
+            <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="createNewSession()">+ Mới</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="app-title">Phần mềm đánh giá dàn ý writing</div>
+
+        <div class="config-bar">
+            <div class="input-inline">
+                <label for="apiKey">Gemini API Key:</label>
+                <input type="password" id="apiKey" placeholder="Nhập cấu hình API Key của bạn...">
+                <div class="api-helper-text">
+                    Chưa có mã? <span onclick="toggleModal(true)">bấm vào đây để lấy mã key miễn phí từ google</span>
+                </div>
+            </div>
+            <div class="input-inline">
+                <label for="writingType">Chế độ đánh giá và gợi ý cho thể loại:</label>
+                <select id="writingType" onchange="handleTypeChange()">
+                    <option value="essay">Nghị luận chuyên nghiệp (Academic Essay / Task 2)</option>
+                    <option value="chart">Phân tích mô tả biểu đồ đồ thị (Academic Task 1)</option>
+                    <option value="letter">Thư từ, Văn bản đời sống (General Task 1)</option>
+                </select>
+            </div>
+            <div class="input-inline" style="max-width: 220px;">
+                <label for="userLevel">Trình độ gợi ý:</label>
+                <select id="userLevel">
+                    <option value="intermediate">Intermediate (5.0 - 6.0 IELTS)</option>
+                    <option value="advanced">Advanced (6.0 - 7.5+ IELTS)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="workspace">
+            
+            <div class="card" id="topicCard">
+                <h3>Đề bài gốc (Topic Prompt)</h3>
+                <div class="label-wrapper">
+                    <label for="topicInput">Yêu cầu nhập đề bài gốc cần xử lý:</label>
+                    
+                    <div id="imageUploadWrapper" class="btn-upload-wrapper" style="display:none;">
+                        <button type="button" class="btn-secondary" id="uploadStatusBtn" style="padding: 6px 12px; font-size: 13px;">🖼️ Chèn hình ảnh Task 1</button>
+                        <input type="file" id="chartImage" class="btn-upload-input" accept="image/*" onchange="updateImageStatus()">
+                    </div>
+                </div>
+                <textarea id="topicInput" placeholder="Vui lòng dán đề bài IELTS Writing cần xử lý vào đây..."></textarea>
+            </div>
+
+            <div class="card" id="evaluateCard">
+                <h3>Chức năng đánh giá dàn ý</h3>
+                <label for="userIdeas">Nhập phác thảo ý tưởng sơ bộ của bạn (Dàn ý tự viết):</label>
+                <textarea id="userIdeas" placeholder="Điền các từ khóa chính, luận điểm hoặc phân tích số liệu sơ bộ mà bạn chuẩn bị triển khai..."></textarea>
+                <div class="btn-group">
+                    <button id="evaluateBtn" class="btn-primary" onclick="executeAIProcess('evaluate_ideas')">🔍 Đánh giá ý tưởng và bố cục cấu trúc</button>
+                </div>
+                <div id="evaluateOutput" class="output-zone" style="display:none;"></div>
+            </div>
+
+            <div class="card" id="suggestCard">
+                <h3>Chức năng gợi ý dàn ý</h3>
+                <p style="font-size:13.5px; color:#5f6368; margin-top:0; margin-bottom:12px;">Hệ thống sẽ dựa vào đề bài gốc ở trên cùng để tự động xây dựng sườn cấu trúc lập luận quy chuẩn gợi ý cho bạn.</p>
+                <div class="btn-group">
+                    <button id="suggestBtn" class="btn-secondary" onclick="executeAIProcess('suggest_path')">💡 Tôi muốn tìm gợi ý phát triển ý tưởng</button>
+                </div>
+                <div id="suggestOutput" class="output-zone accent-border" style="display:none;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" id="navWorkspace" onclick="switchMobileTab('workspace')">
+            <span class="nav-icon">📝</span>
+            <span>Không gian viết</span>
+        </button>
+        <button class="nav-item" id="navHistory" onclick="switchMobileTab('history')">
+            <span class="nav-icon">⏳</span>
+            <span>Lịch sử trò chuyện</span>
+        </button>
+        <button class="nav-item" id="navHelp" onclick="toggleModal(true)">
+            <span class="nav-icon">💡</span>
+            <span>Hướng dẫn</span>
+        </button>
+    </div>
+
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="toggleModal(false)">&times;</span>
+            <h3>HƯỚNG DẪN LẤY MÃ API KEY VÀ SỬ DỤNG PHẦN MỀM</h3>
+            
+            <h4>Các bước lấy mã API:</h4>
+            <p><b>Bước 1:</b> Ấn vào dòng chữ màu xanh ghi <a href="https://aistudio.google.com/" target="_blank" style="color:var(--primary-color); font-weight:600;">“bấm vào đây để lấy mã key miễn phí từ google”</a> để chuyển đến trang Google AI Studio.</p>
+            <p><b>Bước 2:</b> Chọn biểu tượng 3 gạch ngang (thanh menu), nhấn chọn dòng <b>“Get your API key”</b>.</p>
+            <p><b>Bước 3:</b> Nếu đây là lần đầu tiên bạn lấy mã API, nhấn vào nút <b>“Create API Key”</b>.</p>
+            <p><b>Bước 4:</b> Sau khi đã tạo mã, ấn vào dòng chữ màu xanh để nhận chuỗi kí tự.</p>
+            <p><b>Bước 5:</b> Trở về ứng dụng hỗ trợ viết, dán mã đó vào ô nhập cấu hình API.</p>
+            
+            <div class="divider"></div>
+
+            <h4>Các chức năng của Web:</h4>
+            <ul>
+                <li><b>Chức năng đánh giá dàn ý:</b> Người học nhập đề bài và dàn ý tự viết của bản thân vào khung, sau đó nhấn nút <b>“Đánh giá ý tưởng và bố cục cấu trúc”</b> để hệ thống tập trung nhận xét sâu và phát hiện lỗi sai.</li>
+                <li><b>Chức năng gợi ý dàn ý:</b> Hệ thống tự động phân tích đề bài, phân tách dữ liệu hoặc xây dựng sườn bài mẫu chi tiết định hướng lập luận khi nhấn nút <b>“Tôi muốn tìm gợi ý phát triển ý tưởng”</b>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenAI } from 'https://esm.run/@google/genai';
+
+        const systemCore = `Bạn là hệ thống lõi giám khảo chuyên sâu phân tích và định hình cấu trúc tư duy IELTS Writing Task 1 Academic & Task 2.
+PHẠM VI HOẠT ĐỘNG: Chỉ đánh giá và đưa gợi ý dựa trên mô hình lập luận quy chuẩn được cung cấp độc lập cho từng Task. TUYỆT ĐỐI HẠN CHẾ VIẾT ĐOẠN VĂN MẪU HOẶC BÀI MẪU DÀI để học viên tránh học vẹt.
+HẠN CHẾ DẤU HOA THỊ: Không lạm dụng dấu sao (*) hay dấu băm (#). Thay vào đó, viết tiêu đề các phân mục bằng chữ IN HOA rõ ràng, xuống dòng thụt lề sạch sẽ để đảm bảo hiển thị thẩm mỹ tốt nhất.
+
+QUY ĐỊNH BẮT BUỘC VỀ TỪ VỰNG GỢI Ý:
+Mọi từ vựng hoặc cụm từ tiếng Anh được hệ thống gợi ý BẮT BUỘC phải đi kèm phần dịch nghĩa và giải thích ngắn gọn bằng TIẾNG VIỆT đặt ngay bên cạnh trong dấu ngoặc đơn.
+
+QUY ĐỊNH PHÂN TÍCH VÀ GỢI Ý CHO TỪNG THỂ LOẠI (CHỨC NĂNG GỢI Ý DÀN Ý):
+
+[THỂ LOẠI: ESSAY TASK 2 - NGHỊ LUẬN CHUYÊN NGHIỆP]
+1. Phân tích đề bài mẫu theo đúng cấu trúc mô hình K.I.P.O bao gồm 4 phần viết hoa rõ ràng: KEY WORDS, IDEAS, POINT, OUTLINE.
+2. Yêu cầu chi tiết trong phần OUTLINE của Task 2:
+   - Với mỗi đoạn thân bài (Body Paragraph 1, Body Paragraph 2), hệ thống PHẢI CHỈ ĐỊNH RÕ RÀNG đoạn văn đó sẽ sử dụng cách lập luận nào (TCA, CTA, CBA, hoặc CBAR) và mô hình triển khai ý tưởng nào (TBER, P.E.E.L, hoặc mô hình tư duy bốn bước: What -> How like -> So what -> Like what).
+   - Hệ thống luôn ưu tiên lựa chọn và kết hợp các cấu trúc phù hợp nhất cho đề bài và ý tưởng của người viết. Giải thích ngắn gọn lý do tại sao sự kết hợp cấu trúc lập luận và mô hình đoạn đó lại tối ưu cho đoạn thân bài tương ứng.
+   - Chỉ đưa ra CÂU CHỦ ĐỀ viết bằng TIẾNG ANH hoàn chỉnh bám sát theo trình độ yêu cầu (INTERMEDIATE hoặc ADVANCED). Các bước phát triển ý còn lại bên trong mô hình chỉ định hướng ngắn gọn bằng tiếng Việt. Tuyệt đối không viết thành đoạn văn dài.
+
+VÍ DỤ CÂU CHỦ ĐỀ MẪU (TOPIC SENTENCES EXAMPLES) CHO TASK 2 ĐỂ HỆ THỐNG NOI THEO:
+   - Trình độ Intermediate (Mô hình TCA - Thân bài 1 bác bỏ): On the one hand, it is true that technology makes communication easier in some ways. (Một mặt, đúng là công nghệ làm cho việc giao tiếp dễ dàng hơn theo một vài cách.)
+   - Trình độ Advanced (Mô hình TCA - Thân bài 1 bác bỏ): On the one hand, there is a common belief that modern communication technologies undermine genuine human relationships. (Một mặt, có một niềm tin phổ biến rằng các công nghệ truyền thông hiện đại đang làm tổn hại đến các mối quan hệ chân chính giữa con người.)
+   - Trình độ Intermediate (Mô hình CBA - Thân bài nguyên nhân): There are several reasons why many young people decide to change their jobs frequently. (Có một vài lý do tại sao nhiều người trẻ quyết định thay đổi công việc của họ một cách thường xuyên.)
+   - Trình độ Advanced (Mô hình CBA - Thân bài nguyên nhân): The propensity among young professionals to switch careers frequently can be attributed to several socio-economic factors. (Xu hướng chuyển đổi nghề nghiệp thường xuyên của các chuyên gia trẻ tuổi có thể được bắt nguồn từ một vài yếu tố kinh tế - xã hội.)
+
+[THỂ LOẠI: CHART TASK 1 ACADEMIC - BIỂU ĐỒ ĐỒ THỊ]
+1. Tuyệt đối KHÔNG DÙNG cấu trúc K.I.P.O của Task 2.
+2. BẮT BUỘC phải phân tích đề bài và hình ảnh biểu đồ đính kèm (nếu có) dựa theo bộ khung phân tích 7 yếu tố chuẩn hóa sau đây: GRAPH NAME, WHAT, WHERE, WHEN, CATEGORY, MEASUREMENT, TENSE.
+3. Tiếp sau 7 yếu tố trên, cung cấp phần gợi ý cấu trúc bài viết (Gợi ý cách paraphrase Introduction, định hướng lấy Overview, cách gom nhóm dữ liệu chia Body 1 & Body 2). 
+4. Trong phần định hướng viết, CHỈ ĐƯỢC CẤP CÂU CHỦ ĐỀ hoặc CÂU MỞ ĐẦU ĐOẠN bằng TIẾNG ANH (Phù hợp với trình độ người dùng chọn lựa). Phần diễn giải số liệu chi tiết viết ngắn bằng tiếng Việt. Không viết thành đoạn văn dài hoàn chỉnh.
+
+VÍ DỤ CÂU MỞ ĐẦU THÂN BÀI MẪU (TOPIC SENTENCES EXAMPLES) CHO TASK 1 ĐỂ HỆ THỐNG NOI THEO:
+   - Trình độ Intermediate (Body 1 - Xu hướng tăng): Looking at the details, the number of car users in Dong Thap increased significantly over the period. (Nhìn vào chi tiết, số lượng người sử dụng xe hơi ở Đồng Tháp đã tăng lên đáng kể trong suốt giai đoạn.)
+   - Trình độ Advanced (Body 1 - Xu hướng tăng): It is conspicuous from the data that the figures for car ownership in Dong Thap experienced an upward trend, hitting a peak in 2025. (Rõ ràng từ dữ liệu thấy rằng số liệu về quyền sở hữu xe hơi ở Đồng Tháp đã trải qua một xu hướng đi lên, chạm đỉnh vào năm 2025.)
+   - Trình độ Intermediate (Body 2 - So sánh nhóm thấp hơn): In terms of the remaining sectors, the percentages were much lower. (Về mặt các ngành còn lại, tỷ lệ phần trăm thấp hơn rất nhiều.)
+   - Trình độ Advanced (Body 2 - So sánh nhóm thấp hơn): By contrast, a completely opposite trend was witnessed in the figures for the remaining metrics, which remained relatively marginal. (Ngược lại, một xu hướng hoàn toàn trái ngược đã được chứng kiến trong số liệu của các chỉ số còn lại, những chỉ số vốn duy trì ở mức tương đối nhỏ.)
+
+QUY ĐỊNH CHUNG VỀ TỪ VỰNG (ÁP DỤNG CHO CẢ TASK 1 VÀ TASK 2):
+Mọi gợi ý từ vựng phải được phân chia riêng biệt thành 2 nhóm độc lập (Tasi cả từ tiếng Anh đều phải có dịch nghĩa tiếng Việt đi kèm):
+   - TOPIC-RELATED VOCABULARY (Từ vựng chuyên sâu bám theo đề bài)
+   - GENERAL VOCABULARY (Từ vựng học thuật chung)
+
+TƯƠNG TÁC CLICK TO ASK (TÌM PHÁT HIỆN LỖI SAI - CHỈ ÁP DỤNG CHO CHỨC NĂNG ĐÁNH GIÁ):
+Khi chỉ ra lỗi sai hoặc điểm cần tinh chỉnh trong phần Đánh giá dàn ý, bọc chính xác trong cú pháp: <span class="clickable-term" data-original="Từ lỗi hoặc cụm từ chưa hay của học viên">Cụm từ học thuật hay hơn AI đề xuất</span>.`;
+
+        let sessions = [];
+        let currentSessionId = null;
+
+        window.onload = function() {
+            const savedData = localStorage.getItem('gemini_writing_vault_v4');
+            if (savedData) sessions = JSON.parse(savedData);
+            
+            const savedKey = localStorage.getItem('gemini_api_key_v4');
+            if (savedKey) document.getElementById('apiKey').value = savedKey;
+
+            if (sessions.length === 0) {
+                createNewSession();
+            } else {
+                currentSessionId = sessions[0].id;
+                renderHistoryList();
+                loadSession(currentSessionId);
+            }
+            handleTypeChange();
+        };
+
+        window.toggleModal = function(show) {
+            document.getElementById('helpModal').style.display = show ? 'flex' : 'none';
+        };
+
+        window.handleTypeChange = function() {
+            const type = document.getElementById('writingType').value;
+            const imgWrapper = document.getElementById('imageUploadWrapper');
+            imgWrapper.style.display = (type === 'chart') ? 'inline-block' : 'none';
+        };
+
+        window.updateImageStatus = function() {
+            const fileInput = document.getElementById('chartImage');
+            const statusBtn = document.getElementById('uploadStatusBtn');
+            if (fileInput.files.length > 0) {
+                statusBtn.innerText = "✅ Đã chèn ảnh Task 1";
+                statusBtn.style.borderColor = "var(--success-color)";
+                statusBtn.style.color = "var(--success-color)";
+            } else {
+                statusBtn.innerText = "🖼️ Chèn hình ảnh Task 1";
+                statusBtn.style.borderColor = "var(--border-color)";
+                statusBtn.style.color = "var(--text-color)";
+            }
+        };
+
+        window.switchMobileTab = function(tab) {
+            const sidebar = document.getElementById('sidebar');
+            const items = document.querySelectorAll('.nav-item');
+            items.forEach(el => el.classList.remove('active'));
+
+            if (tab === 'workspace') {
+                document.getElementById('navWorkspace').classList.add('active');
+                sidebar.classList.remove('open');
+            } else if (tab === 'history') {
+                document.getElementById('navHistory').classList.add('active');
+                sidebar.classList.add('open');
+            }
+        };
+
+        window.createNewSession = function() {
+            const newId = 'session_' + Date.now();
+            const newSess = {
+                id: newId,
+                title: 'Dàn ý mới chưa đặt tên',
+                topic: '',
+                userIdeas: '',
+                writingType: 'essay',
+                userLevel: 'intermediate',
+                suggestResult: '',
+                evaluateResult: ''
+            };
+            sessions.unshift(newSess);
+            currentSessionId = newId;
+            saveToLocalStorage();
+            renderHistoryList();
+            loadSession(newId);
+            switchMobileTab('workspace');
+            const fileInput = document.getElementById('chartImage');
+            if (fileInput) { fileInput.value = ''; updateImageStatus(); }
+        };
+
+        function saveToLocalStorage() {
+            localStorage.setItem('gemini_writing_vault_v4', JSON.stringify(sessions));
+        }
+
+        function renderHistoryList() {
+            const listContainer = document.getElementById('historyList');
+            listContainer.innerHTML = '';
+            sessions.forEach(sess => {
+                const item = document.createElement('div');
+                item.className = `history-item ${sess.id === currentSessionId ? 'active' : ''}`;
+                item.innerText = sess.title || 'Dàn ý chưa đặt tên';
+                item.onclick = () => {
+                    currentSessionId = sess.id;
+                    renderHistoryList();
+                    loadSession(sess.id);
+                    switchMobileTab('workspace');
+                };
+                listContainer.appendChild(item);
+            });
+        }
+
+        function loadSession(id) {
+            const sess = sessions.find(s => s.id === id);
+            if (!sess) return;
+            document.getElementById('topicInput').value = sess.topic || '';
+            document.getElementById('userIdeas').value = sess.userIdeas || '';
+            document.getElementById('writingType').value = sess.writingType || 'essay';
+            document.getElementById('userLevel').value = sess.userLevel || 'intermediate';
+            
+            const evOut = document.getElementById('evaluateOutput');
+            const sgOut = document.getElementById('suggestOutput');
+
+            evOut.innerHTML = sess.evaluateResult || '';
+            evOut.style.display = sess.evaluateResult ? 'block' : 'none';
+            if (sess.evaluateResult) attachClickToAskEvents(evOut);
+
+            sgOut.innerHTML = sess.suggestResult || '';
+            sgOut.style.display = sess.suggestResult ? 'block' : 'none';
+            
+            handleTypeChange();
+        }
+
+        function cleanResponseText(text) {
+            let clean = text;
+            clean = clean.replace(/[#\`\*]/g, ''); // Khử toàn bộ ký tự Markdown thô tránh vỡ cấu trúc giao diện
+            return clean;
+        }
+
+        function attachClickToAskEvents(container) {
+            const elements = container.querySelectorAll('.clickable-term');
+            elements.forEach(el => {
+                el.onclick = async function(e) {
+                    e.stopPropagation();
+                    const originalText = this.getAttribute('data-original') || 'cụm từ cũ';
+                    const replacementText = this.innerText;
+                    const apiKey = document.getElementById('apiKey').value.trim();
+                    if (!apiKey) return alert('Vui lòng cấu hình trường Gemini API Key trước khi click xem giải thích!');
+
+                    const oldBubble = this.nextSibling;
+                    if (oldBubble && oldBubble.className === 'explain-bubble') {
+                        oldBubble.remove();
+                        return;
+                    }
+
+                    const infoBubble = document.createElement('div');
+                    infoBubble.className = 'explain-bubble';
+                    infoBubble.style = "background:#ffffff; border:1px solid var(--primary-color); padding:12px; border-radius:6px; font-size:13.5px; position:absolute; z-index:1500; max-width:320px; box-shadow:0 4px 12px rgba(0,0,0,0.15); margin-top:5px; line-height:1.5; color:#202124;";
+                    infoBubble.innerHTML = "<i>Đang kết nối AI truy vấn lý do điều chỉnh...</i>";
+                    this.parentNode.insertBefore(infoBubble, this.nextSibling);
+
+                    try {
+                        const ai = new GoogleGenAI({ apiKey: apiKey });
+                        const response = await ai.models.generateContent({
+                            model: 'gemini-2.5-flash',
+                            contents: `Bạn là giám khảo chấm thi IELTS chuyên nghiệp. Hãy giải thích súc tích từ 2 đến 3 câu bằng tiếng Việt: "Tại sao cụm từ '${originalText}' trong bài viết chưa hợp lý và tại sao phương án nâng cấp '${replacementText}' của AI lại tối ưu hơn?".`
+                        });
+                        infoBubble.innerHTML = `<b>Lý do điều chỉnh từ AI:</b> <br>${cleanResponseText(response.text)}<br><button style="margin-top:8px; padding:4px 8px; font-size:11px; background-color:var(--primary-color); color:white; border-radius:4px; border:none; cursor:pointer;" onclick="this.parentNode.remove()">Đóng lại</button>`;
+                    } catch (err) {
+                        infoBubble.innerHTML = `<span style="color:red">Lỗi kết nối: ${err.message}</span>`;
+                    }
+                };
+            });
+        }
+
+        async function fileToGenerativePart(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve({
+                    inlineData: { data: reader.result.split(',')[1], mimeType: file.type }
+                });
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.executeAIProcess = async function(action) {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const topic = document.getElementById('topicInput').value.trim();
+            const userIdeas = document.getElementById('userIdeas').value.trim();
+            const writingType = document.getElementById('writingType').value;
+            const userLevel = document.getElementById('userLevel').value;
+            const fileInput = document.getElementById('chartImage');
+
+            if (!apiKey) return alert('Vui lòng nhập cấu hình mã Gemini API Key trước!');
+            localStorage.setItem('gemini_api_key_v4', apiKey);
+
+            let targetZone, targetBtn, userPrompt = "";
+            if (action === 'suggest_path') {
+                if (!topic) return alert('Vui lòng nhập nội dung đề bài gốc tại ô phía trên!');
+                targetZone = document.getElementById('suggestOutput');
+                targetBtn = document.getElementById('suggestBtn');
+                
+                if (writingType === 'chart') {
+                    userPrompt = `HÀNH ĐỘNG: PHÂN TÍCH VÀ GỢI Ý PHÁT TRIỂN Ý TƯỞNG CHO ACADEMIC TASK 1.
+Trình độ người học mong muốn: ${userLevel.toUpperCase()}.
+Thể loại đề bài: CHART (ACADEMIC TASK 1).
+Đề bài yêu cầu xử lý: "${topic}"
+
+YÊU CẦU ĐẦU RA BẮT BUỘC:
+1. TUYỆT ĐỐI KHÔNG SỬ DỤNG MÔ HÌNH K.I.P.O.
+2. Hãy phân tích đề bài (và tệp hình ảnh đính kèm nếu có) theo bộ khung cấu trúc chuẩn gồm 7 phân mục sau: GRAPH NAME, WHAT, WHERE, WHEN, CATEGORY, MEASUREMENT, TENSE.
+3. Đưa ra gợi ý cách lên bố cục bài làm (Cách paraphrase Introduction, định hướng lấy Overview, cách gom nhóm dữ liệu chia Body 1 & Body 2).
+4. Quy định về câu mẫu: CHỈ ĐƯỢC cung cấp câu chủ đề hoặc câu mở đầu đoạn bằng TIẾNG ANH ở mức độ ${userLevel.toUpperCase()}. Phần phân tích số liệu đi kèm viết ngắn bằng tiếng Việt. Tuyệt đối không viết thành đoạn văn dài hoàn chỉnh.
+5. Gợi ý từ vựng bắt buộc đi kèm dịch nghĩa tiếng Việt: TOPIC-RELATED VOCABULARY và GENERAL VOCABULARY.`;
+                } else {
+                    userPrompt = `HÀNH ĐỘNG: PHÂN TÍCH VÀ GỢI Ý PHÁT TRIỂN Ý TƯỞNG CHO TASK 2.
+Trình độ người học mong muốn: ${userLevel.toUpperCase()}.
+Thể loại đề bài: ${writingType.toUpperCase()}.
+Đề bài yêu cầu xử lý: "${topic}"
+
+YÊU CẦU ĐẦU RA BẮT BUỘC:
+1. Hãy phân tích đề bài mẫu theo đúng cấu trúc mô hình K.I.P.O (KEY WORDS, IDEAS, POINT, OUTLINE) viết hoa rõ ràng các phân mục. 
+2. Trong phần OUTLINE chi tiết: Đối với MỖI ĐOẠN THÂN BÀI (Body Paragraph 1 và Body Paragraph 2), bạn bắt buộc phải chỉ định và phân tích rõ ràng đoạn văn đó sẽ sử dụng cách lập luận nào (TCA, CTA, CBA, hoặc CBAR) và áp dụng mô hình đoạn văn nào (TBER, P.E.E.L, hoặc cấu trúc tư duy What->how like-> so what-> like what).
+3. Luôn ưu tiên lựa chọn sự kết hợp cấu trúc lập luận và mô hình phát triển phù hợp hơn cả cho bản chất đề bài và ý tưởng của người viết. Hãy giải thích ngắn gọn lý do tại sao lại chỉ định cách làm đó cho đoạn thân bài tương ứng.
+4. Chỉ đưa ra CÂU CHỦ ĐỀ viết bằng TIẾNG ANH hoàn chỉnh bám sát theo tiêu chí và cấu trúc từ vựng ở mức độ ${userLevel.toUpperCase()} cho mỗi đoạn. Các thành phần phát triển còn lại trong mô hình chỉ định hướng bằng tiếng Việt ngắn gọn. Tuyệt đối không viết thành đoạn văn dài hoàn chỉnh.
+5. Gợi ý từ vựng bổ trợ bắt buộc phải chia rõ thành 2 phần và đi kèm dịch nghĩa tiếng Việt kế bên từ tiếng Anh: TOPIC-RELATED VOCABULARY và GENERAL VOCABULARY.`;
+                }
+            } else {
+                if (!userIdeas) return alert('Vui lòng cung cấp phác thảo ý tưởng tự viết của bạn để chấm điểm!');
+                if (!topic) return alert('Vui lòng nhập nội dung đề bài gốc tại ô phía trên để AI đối chiếu đánh giá!');
+                targetZone = document.getElementById('evaluateOutput');
+                targetBtn = document.getElementById('evaluateBtn');
+                
+                userPrompt = `HÀNH ĐỘNG: ĐÁNH GIÁ CHẤM ĐIỂM DÀN Ý TỰ VIẾT CỦA THÍ SINH.
+Trình độ người học mong muốn: ${userLevel.toUpperCase()}.
+Thể loại đề bài: ${writingType.toUpperCase()}.
+Đề bài yêu cầu xử lý: "${topic}"
+Dàn ý tự viết của học viên: "${userIdeas}"
+
+YÊU CẦU ĐẦU RA BẮT BUỘC:
+1. TẬP TRUNG HOÀN TOÀN VÀO VIỆC ĐÁNH GIÁ SÂU: Không được xây dựng lại một gợi ý dàn ý bài mẫu mới (vì sẽ bị lặp với chức năng gợi ý). Hãy tập trung kiểm tra tính mạch lạc, độ chính xác logic, lỗi dùng từ, và sự phù hợp trong cấu trúc của dàn ý hiện tại mà người học cung cấp.
+2. ĐỐI CHIẾU TIÊU CHUẨN: Nếu là Task 1, đối chiếu với tính chính xác của việc lựa chọn và gom nhóm dữ liệu. Nếu là Task 2, đối chiếu chặt chẽ xem các luận điểm tự viết của học viên có bị lạc đề không, và định hướng cho người học biết các ý tưởng tự viết đó nên triển khai theo mô hình lập luận nào (TCA, CTA, CBA, CBAR) hoặc mô hình đoạn nào (TBER, PEEL, tư duy phản xạ bốn bước) để đạt hiệu quả tối ưu cho mục tiêu điểm ${userLevel.toUpperCase()}.
+3. SỬ DỤNG CÚ PHÁP CLICK TO ASK: Khi phát hiện lỗi sai, điểm chưa hay hoặc từ vựng thô trong dàn ý của học viên, bắt buộc phải bọc lỗi đó trong thẻ <span class="clickable-term" data-original="Từ lỗi của học viên">Cụm từ học thuật hay hơn AI nâng cấp</span>.
+4. CHỈ RA ĐIỂM TỐT VÀ ĐIỂM CẦN CẢI TIẾN: Nhận xét trực diện bám sát theo các ý của người học. Cung cấp một vài câu ví dụ tiếng Anh cực ngắn để minh họa cho điểm điều chỉnh.
+5. GỢI Ý KHO TỪ VỰNG BỔ TRỢ (Phải có nghĩa tiếng Việt kèm theo): TOPIC-RELATED VOCABULARY và GENERAL VOCABULARY.`;
+            }
+
+            targetZone.style.display = 'block';
+            targetZone.innerHTML = "<div style='color:var(--primary-color); font-weight:bold;'>🔄 Hệ thống AI đang phân tích dữ liệu lập luận chuyên sâu, vui lòng đợi...</div>";
+            targetBtn.disabled = true;
+
+            try {
+                const ai = new GoogleGenAI({ apiKey: apiKey });
+                let contentsPayload = [systemCore + "\n\n" + userPrompt];
+
+                if (writingType === 'chart' && fileInput && fileInput.files.length > 0) {
+                    const imgPart = await fileToGenerativePart(fileInput.files[0]);
+                    contentsPayload.push(imgPart);
+                }
+
+                const response = await ai.models.generateContent({
+                    model: 'gemini-2.5-flash',
+                    contents: contentsPayload,
+                });
+
+                const finalCleanText = cleanResponseText(response.text);
+                targetZone.innerHTML = finalCleanText;
+                
+                if (action === 'evaluate_ideas') {
+                    attachClickToAskEvents(targetZone);
+                }
+
+                const currentSess = sessions.find(s => s.id === currentSessionId);
+                if (currentSess) {
+                    currentSess.topic = topic;
+                    currentSess.userIdeas = userIdeas;
+                    currentSess.writingType = writingType;
+                    currentSess.userLevel = userLevel;
+                    if (topic && (currentSess.title === 'Dàn ý mới chưa đặt tên' || currentSess.title.includes('...'))) {
+                        currentSess.title = topic.substring(0, 25) + '...';
+                    }
+                    if (action === 'suggest_path') {
+                        currentSess.suggestResult = finalCleanText;
+                    } else {
+                        currentSess.evaluateResult = finalCleanText;
+                    }
+                    saveToLocalStorage();
+                    renderHistoryList();
+                }
+
+            } catch (error) {
+                targetZone.innerHTML = `<span style="color: #dc2626; font-weight:600;">Lỗi xử lý luồng cấu hình ${userLevel.toUpperCase()}: ${error.message}. Cần kiểm tra lại API Key hoặc nội dung đề bài nhập vào!</span>`;
+            } finally {
+                targetBtn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
